@@ -1,0 +1,194 @@
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f7f7f7;
+}
+
+/* Login */
+
+.center-container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.card {
+  background: #fff;
+  padding: 24px;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+  width: 320px;
+}
+
+.card h2 {
+  margin-top: 0;
+}
+
+.card input,
+.card button {
+  width: 100%;
+  padding: 8px;
+  margin-top: 6px;
+  margin-bottom: 10px;
+}
+
+.card button {
+  cursor: pointer;
+}
+
+.error-text {
+  color: red;
+}
+
+/* POS */
+
+.pos-container {
+  padding: 12px;
+}
+
+.pos-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pos-main {
+  display: flex;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.pos-left,
+.pos-right {
+  flex: 1;
+  background: #fff;
+  padding: 12px;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.items-list {
+  max-height: 250px;
+  overflow-y: auto;
+  border-top: 1px solid #ddd;
+  margin-top: 8px;
+}
+
+.items-list-row {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  padding: 4px 0;
+  border-bottom: 1px solid #eee;
+}
+
+/* Invoice */
+
+.invoice {
+  background: #fff;
+  padding: 8px;
+  border: 1px solid #ddd;
+}
+
+.invoice-header {
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.invoice-header h1 {
+  margin: 0;
+}
+
+.invoice-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.invoice-table th,
+.invoice-table td {
+  border: 1px solid #ddd;
+  padding: 4px;
+}
+
+.invoice-summary {
+  margin-top: 8px;
+  text-align: right;
+}
+
+.invoice-footer {
+  text-align: center;
+  margin-top: 6px;
+  font-size: 11px;
+}
+
+/* Admin */
+
+.admin-container {
+  padding: 12px;
+}
+
+.admin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.admin-main {
+  display: flex;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.admin-section {
+  flex: 1;
+  background: #fff;
+  padding: 12px;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.inline-form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.inline-form input {
+  flex: 1;
+}
+
+.simple-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.simple-table th,
+.simple-table td {
+  border: 1px solid #ddd;
+  padding: 4px;
+}
+
+/* Print styling */
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .invoice,
+  .invoice * {
+    visibility: visible;
+  }
+
+  .invoice {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}
