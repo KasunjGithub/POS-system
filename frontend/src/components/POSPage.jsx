@@ -146,13 +146,15 @@ const POSPage = () => {
         </div>
 
         {/* Admin icon/button in corner */}
-        <button
-          type="button"
-          className="admin-icon-button"
-          onClick={goToAdmin}
-        >
-          Admin Panel
-        </button>
+     <button
+  type="button"
+  className="admin-icon-button no-print"
+  onClick={goToAdmin}
+>
+  Admin Panel
+</button>
+
+
       </header>
 
       <div className="pos-main">

@@ -253,3 +253,366 @@ body {
 .admin-icon-button:hover {
   background: #e0e0e0;
 }
+/* === Global background & font === */
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  background: radial-gradient(circle at top, #0f172a, #020617);
+  color: #0f172a;
+}
+
+/* Root POS wrapper */
+.pos-container {
+  min-height: 100vh;
+  padding: 16px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Top bar */
+.pos-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(90deg, #0f766e, #22c55e);
+  color: white;
+  padding: 12px 20px;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(15, 118, 110, 0.4);
+}
+
+.pos-header h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.pos-header span {
+  font-size: 13px;
+  opacity: 0.9;
+}
+
+/* Admin button (top-right) */
+.admin-icon-button {
+  padding: 8px 14px;
+  font-size: 13px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(15, 23, 42, 0.15);
+  color: #f9fafb;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.2s, transform 0.1s;
+}
+
+.admin-icon-button:hover {
+  background: rgba(15, 23, 42, 0.35);
+  transform: translateY(-1px);
+}
+
+/* Main POS area: two columns */
+.pos-main {
+  display: grid;
+  grid-template-columns: minmax(280px, 340px) minmax(420px, 1fr);
+  gap: 18px;
+}
+
+/* Left pane: item entry */
+.pos-left,
+.pos-right {
+  background: #f9fafb;
+  border-radius: 14px;
+  padding: 16px 18px;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.35);
+  box-sizing: border-box;
+}
+
+.pos-left h3,
+.pos-right h3,
+.pos-right h4 {
+  margin-top: 0;
+}
+
+/* Labels & inputs */
+.pos-left label,
+.customer-section label,
+.totals-section label {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 4px;
+  color: #0f172a;
+  font-weight: 500;
+}
+
+.pos-left input,
+.customer-section input,
+.totals-section input,
+.totals-section select {
+  width: 100%;
+  padding: 7px 9px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  border: 1px solid #cbd5f5;
+  font-size: 13px;
+  box-sizing: border-box;
+  outline: none;
+  transition: border 0.2s, box-shadow 0.2s;
+  background: white;
+}
+
+.pos-left input:focus,
+.customer-section input:focus,
+.totals-section input:focus,
+.totals-section select:focus {
+  border-color: #0ea5e9;
+  box-shadow: 0 0 0 1px rgba(14, 165, 233, 0.3);
+}
+
+/* Primary buttons */
+.pos-left button,
+.totals-section button {
+  width: 100%;
+  padding: 9px 0;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(90deg, #0ea5e9, #22c55e);
+  color: white;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  font-size: 14px;
+  margin-top: 4px;
+  transition: transform 0.1s, box-shadow 0.15s, filter 0.15s;
+}
+
+.pos-left button:hover,
+.totals-section button:hover {
+  filter: brightness(1.05);
+  box-shadow: 0 8px 18px rgba(34, 197, 94, 0.4);
+  transform: translateY(-1px);
+}
+
+/* Left items list */
+.items-list {
+  margin-top: 10px;
+  max-height: 240px;
+  overflow-y: auto;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  background: white;
+}
+
+.items-list-row {
+  display: grid;
+  grid-template-columns: 0.8fr 1.7fr 0.7fr;
+  padding: 6px 10px;
+  font-size: 13px;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.items-list-row:nth-child(odd) {
+  background: #f9fafb;
+}
+
+.items-list-row:last-child {
+  border-bottom: none;
+}
+
+/* Right pane: invoice + totals */
+.pos-right {
+  display: grid;
+  grid-template-rows: auto auto auto;
+  gap: 10px;
+}
+
+/* Customer name box */
+.customer-section input {
+  background: #fefce8;
+}
+
+/* Invoice card */
+.invoice {
+  background: white;
+  border-radius: 12px;
+  padding: 12px 14px;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 6px 15px rgba(15, 23, 42, 0.15);
+  font-size: 12px;
+}
+
+/* Invoice header */
+.invoice-header {
+  text-align: center;
+  margin-bottom: 8px;
+  border-bottom: 1px dashed #d1d5db;
+  padding-bottom: 6px;
+}
+
+.shop-title {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.shop-subtitle {
+  margin: 2px 0;
+  font-size: 11px;
+  color: #4b5563;
+}
+
+.shop-address {
+  margin: 2px 0 4px;
+  font-size: 10px;
+  color: #6b7280;
+}
+
+/* Invoice meta data */
+.invoice-meta {
+  font-size: 10px;
+  margin-bottom: 6px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 8px;
+}
+
+/* Invoice table */
+.invoice-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  margin-bottom: 6px;
+}
+
+.invoice-table thead {
+  background: #f3f4f6;
+}
+
+.invoice-table th,
+.invoice-table td {
+  padding: 4px 3px;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: left;
+}
+
+.invoice-table th:nth-child(4),
+.invoice-table td:nth-child(4),
+.invoice-table th:nth-child(5),
+.invoice-table td:nth-child(5),
+.invoice-table th:nth-child(6),
+.invoice-table td:nth-child(6) {
+  text-align: right;
+}
+
+/* Remove button inside invoice */
+.remove-btn {
+  padding: 2px 6px;
+  font-size: 10px;
+  border: none;
+  background: #ef4444;
+  color: white;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.remove-btn:hover {
+  filter: brightness(1.02);
+}
+
+/* Summary + payment section */
+.invoice-summary,
+.invoice-payment {
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+
+.invoice-summary p,
+.invoice-payment p {
+  margin: 2px 0;
+}
+
+/* Footer text */
+.invoice-footer {
+  text-align: center;
+  font-size: 10px;
+  margin-top: 4px;
+  border-top: 1px dashed #e5e7eb;
+  padding-top: 4px;
+  color: #6b7280;
+}
+
+/* Totals section on the right */
+.totals-section {
+  background: #0f172a;
+  color: #e5e7eb;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.totals-section p {
+  margin: 0;
+}
+
+/* Generic table (Admin panel) */
+.simple-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.simple-table th,
+.simple-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+/* Utility: hide in print */
+.no-print {
+  /* used via class, no styles needed here for screen */
+}
+
+/* === Print styles === */
+@media print {
+  body {
+    background: white;
+  }
+
+  .pos-container {
+    padding: 0;
+    background: white;
+  }
+
+  .pos-header,
+  .pos-main,
+  .pos-left,
+  .pos-right,
+  .items-list,
+  .totals-section,
+  .admin-icon-button,
+  .no-print {
+    display: none !important;
+  }
+
+  .invoice {
+    display: block;
+    box-shadow: none;
+    border: none;
+    width: 80mm; /* nice for thermal printers; adjust if needed */
+    margin: 0;
+    padding: 4px;
+    font-size: 11px;
+  }
+
+  .invoice-table th:last-child,
+  .invoice-table td:last-child {
+    display: none; /* hide Remove column in print */
+  }
+}
