@@ -1,4 +1,4 @@
-// src/App.jsx
+// frontend/src/App.jsx
 import React from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 
@@ -10,20 +10,14 @@ import ProtectedRoute from "./components/ProtectedRoute.jsx";
 function App() {
   return (
     <Routes>
-      {/* Login */}
+      {/* Home = POS */}
+      <Route path="/" element={<POSPage />} />
+      <Route path="/pos" element={<POSPage />} />
+
+      {/* Admin login */}
       <Route path="/login" element={<LoginPage />} />
 
-      {/* POS screen (any logged-in user) */}
-      <Route
-        path="/pos"
-        element={
-          <ProtectedRoute>
-            <POSPage />
-          </ProtectedRoute>
-        }
-      />
-
-      {/* Admin panel (admin only) */}
+      {/* Admin panel (admin-only) */}
       <Route
         path="/admin"
         element={
@@ -33,8 +27,8 @@ function App() {
         }
       />
 
-      {/* Default route → go to /login */}
-      <Route path="*" element={<Navigate to="/login" />} />
+      {/* Anything else → POS */}
+      <Route path="*" element={<Navigate to="/" />} />
     </Routes>
   );
 }

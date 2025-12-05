@@ -1,9 +1,12 @@
 // frontend/src/components/POSPage.jsx
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { API } from "../api";
 import InvoicePrint from "./InvoicePrint.jsx";
 
 const POSPage = () => {
+  const navigate = useNavigate();
+
   const [items, setItems] = useState([]);
   const [itemCodeInput, setItemCodeInput] = useState("");
   const [qtyInput, setQtyInput] = useState(1);
@@ -23,11 +26,8 @@ const POSPage = () => {
   useEffect(() => {
     const fetchItems = async () => {
       try {
-        const res = await API.get("/items", {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("kasun_token")}`,
-          },
-        });
+        // PUBLIC: no token needed
+        const res = await API.get("/items");
         setItems(res.data);
       } catch (err) {
         console.error(err);
@@ -35,9 +35,10 @@ const POSPage = () => {
     };
     fetchItems();
 
+    // If logged-in user exists, show as cashier name, otherwise blank
     const storedUsername = localStorage.getItem("kasun_username");
     const role = localStorage.getItem("kasun_role");
-    setCashierName(storedUsername || (role === "admin" ? "Admin" : "Cashier"));
+    setCashierName(storedUsername || (role === "admin" ? "Admin" : ""));
   }, []);
 
   // recalc totals
@@ -82,33 +83,22 @@ const POSPage = () => {
     setCart((prev) => prev.filter((_, i) => i !== index));
   };
 
-  // save order in DB with all extra fields
+  /**
+   * Save order in DB (no auth required for POS).
+   */
   const saveOrder = async (currentBillNo) => {
     try {
-      await API.post(
-        "/orders",
-        {
-          billNo: currentBillNo,
-          customerName,
-          items: cart,
-          subTotal,
-          discount: Number(discount || 0),
-          total,
-          paymentMethod,
-          paidAmount: Number(paidAmount || 0),
-          balance,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("kasun_token")}`,
-          },
-        }
-      );
-      // you can clear here if you want:
-      // setCart([]);
-      // setDiscount(0);
-      // setPaidAmount(0);
-      // setCustomerName("");
+      await API.post("/orders", {
+        billNo: currentBillNo,
+        customerName,
+        items: cart,
+        subTotal,
+        discount: Number(discount || 0),
+        total,
+        paymentMethod,
+        paidAmount: Number(paidAmount || 0),
+        balance,
+      });
     } catch (err) {
       console.error("ORDER SAVE ERROR:", err);
       alert("Error saving order");
@@ -125,39 +115,64 @@ const POSPage = () => {
     const newBillNo = billNo || `KS-${Date.now()}`;
     setBillNo(newBillNo);
 
-    // Save order with this bill number
+    // Save order
     await saveOrder(newBillNo);
 
-    // small delay to ensure billNo rendered on print layout
     setTimeout(() => {
       window.print();
     }, 200);
   };
 
-  const logout = () => {
-    localStorage.removeItem("kasun_token");
-    localStorage.removeItem("kasun_role");
-    localStorage.removeItem("kasun_username");
-    window.location.href = "/login";
+  /**
+   * Admin icon click:
+   *  - If admin logged in → go /admin
+   *  - Else → go /login
+   */
+  const goToAdmin = () => {
+    const role = localStorage.getItem("kasun_role");
+    if (role === "admin") {
+      navigate("/admin");
+    } else {
+      navigate("/login");
+    }
   };
 
   return (
     <div className="pos-container">
       <header className="pos-header">
-        <h2>Kasun Stores POS</h2>
-        <button onClick={logout}>Logout</button>
+        <div>
+          <h2>Kasun Stores POS</h2>
+          {cashierName && <span>Cashier: {cashierName}</span>}
+        </div>
+
+        {/* Admin icon/button in corner */}
+        <button
+          type="button"
+          className="admin-icon-button"
+          onClick={goToAdmin}
+        >
+          Admin Panel
+        </button>
       </header>
 
       <div className="pos-main">
-        {/* LEFT: item entry */}
+        {/* LEFT: item entry + list */}
         <div className="pos-left">
-          <h3>Add Items to Bill</h3>
+          <h3>Scan / Enter Item</h3>
 
-          <label>Item Code</label>
+          <label>Item Code / Barcode</label>
           <input
             value={itemCodeInput}
             onChange={(e) => setItemCodeInput(e.target.value)}
-            placeholder="e.g. ITM001"
+            placeholder="Scan barcode or type item code"
+            autoFocus
+            onKeyDown={(e) => {
+              // Barcode scanners usually send Enter at end
+              if (e.key === "Enter") {
+                e.preventDefault();
+                addToCartByCode();
+              }
+            }}
           />
 
           <label>Quantity</label>

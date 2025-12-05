@@ -192,3 +192,64 @@ body {
     display: none !important;
   }
 }
+.shop-title {
+  margin: 0;
+  font-size: 20px;
+}
+
+.shop-subtitle {
+  margin: 2px 0;
+  font-size: 12px;
+}
+
+.shop-address {
+  margin: 2px 0 8px;
+  font-size: 11px;
+}
+
+.invoice-meta {
+  font-size: 11px;
+  margin-bottom: 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 8px;
+}
+
+.invoice-payment {
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.customer-section input {
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 6px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+}
+
+.remove-btn {
+  padding: 2px 6px;
+  font-size: 10px;
+  border: none;
+  background: #e74c3c;
+  color: white;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.remove-btn:hover {
+  opacity: 0.9;
+}
+.admin-icon-button {
+  padding: 6px 10px;
+  font-size: 12px;
+  border-radius: 4px;
+  border: 1px solid #555;
+  background: #f4f4f4;
+  cursor: pointer;
+}
+
+.admin-icon-button:hover {
+  background: #e0e0e0;
+}

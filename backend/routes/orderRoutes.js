@@ -5,8 +5,12 @@ const { protect } = require("../middleware/authMiddleware");
 
 const router = express.Router();
 
-// Create order (any logged-in user)
-router.post("/", protect, async (req, res) => {
+/**
+ * PUBLIC: create order (bill)
+ * Anyone can bill from POS, no login required.
+ * If logged-in user exists, we store createdBy, otherwise null.
+ */
+router.post("/", async (req, res) => {
   const {
     billNo,
     customerName,
@@ -28,6 +32,13 @@ router.post("/", protect, async (req, res) => {
   }
 
   try {
+    let createdBy = null;
+
+    // If token middleware was run earlier and added req.user, we keep it.
+    if (req.user && req.user._id) {
+      createdBy = req.user._id;
+    }
+
     const order = await Order.create({
       billNo,
       customerName,
@@ -38,17 +49,21 @@ router.post("/", protect, async (req, res) => {
       paymentMethod,
       paidAmount,
       balance,
-      createdBy: req.user._id,
+      createdBy,
     });
 
     res.status(201).json(order);
   } catch (err) {
     console.error("ORDER CREATE ERROR:", err);
-    res.status(400).json({ message: "Error creating order", error: err.message });
+    res
+      .status(400)
+      .json({ message: "Error creating order", error: err.message });
   }
 });
 
-// Get orders (admin = all, cashier = only own)
+/**
+ * ADMIN ONLY: list orders
+ */
 router.get("/", protect, async (req, res) => {
   let query = {};
   if (req.user.role !== "admin") {
