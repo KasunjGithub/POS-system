@@ -8,9 +8,17 @@ const POSPage = () => {
   const [itemCodeInput, setItemCodeInput] = useState("");
   const [qtyInput, setQtyInput] = useState(1);
   const [cart, setCart] = useState([]);
+
   const [discount, setDiscount] = useState(0);
   const [subTotal, setSubTotal] = useState(0);
   const [total, setTotal] = useState(0);
+
+  // bill & payment info
+  const [billNo, setBillNo] = useState("");
+  const [customerName, setCustomerName] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState("Cash");
+  const [paidAmount, setPaidAmount] = useState(0);
+  const [cashierName, setCashierName] = useState("");
 
   useEffect(() => {
     const fetchItems = async () => {
@@ -26,8 +34,13 @@ const POSPage = () => {
       }
     };
     fetchItems();
+
+    const storedUsername = localStorage.getItem("kasun_username");
+    const role = localStorage.getItem("kasun_role");
+    setCashierName(storedUsername || (role === "admin" ? "Admin" : "Cashier"));
   }, []);
 
+  // recalc totals
   useEffect(() => {
     const sub = cart.reduce((sum, i) => sum + i.lineTotal, 0);
     setSubTotal(sub);
@@ -35,14 +48,21 @@ const POSPage = () => {
     setTotal(tot >= 0 ? tot : 0);
   }, [cart, discount]);
 
+  const balance = Math.max(0, Number(paidAmount || 0) - total);
+
   const addToCartByCode = () => {
-    const found = items.find((i) => i.code === itemCodeInput.trim());
+    const code = itemCodeInput.trim();
+    if (!code) return;
+
+    const found = items.find((i) => i.code === code);
     if (!found) {
-      alert("Item not found");
+      alert("Item not found for code: " + code);
       return;
     }
+
     const qty = Number(qtyInput) || 1;
     const lineTotal = found.price * qty;
+
     setCart((prev) => [
       ...prev,
       {
@@ -53,6 +73,7 @@ const POSPage = () => {
         lineTotal,
       },
     ]);
+
     setItemCodeInput("");
     setQtyInput(1);
   };
@@ -61,19 +82,21 @@ const POSPage = () => {
     setCart((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const saveOrder = async () => {
-    if (!cart.length) {
-      alert("No items in bill.");
-      return;
-    }
+  // save order in DB with all extra fields
+  const saveOrder = async (currentBillNo) => {
     try {
       await API.post(
         "/orders",
         {
+          billNo: currentBillNo,
+          customerName,
           items: cart,
           subTotal,
           discount: Number(discount || 0),
           total,
+          paymentMethod,
+          paidAmount: Number(paidAmount || 0),
+          balance,
         },
         {
           headers: {
@@ -81,15 +104,31 @@ const POSPage = () => {
           },
         }
       );
-      alert("Order saved!");
+      // you can clear here if you want:
+      // setCart([]);
+      // setDiscount(0);
+      // setPaidAmount(0);
+      // setCustomerName("");
     } catch (err) {
+      console.error("ORDER SAVE ERROR:", err);
       alert("Error saving order");
     }
   };
 
-  const handlePrint = () => {
-    // Save order logically, then print
-    saveOrder();
+  const handlePrint = async () => {
+    if (!cart.length) {
+      alert("Add items before printing");
+      return;
+    }
+
+    // generate bill no if empty
+    const newBillNo = billNo || `KS-${Date.now()}`;
+    setBillNo(newBillNo);
+
+    // Save order with this bill number
+    await saveOrder(newBillNo);
+
+    // small delay to ensure billNo rendered on print layout
     setTimeout(() => {
       window.print();
     }, 200);
@@ -98,6 +137,7 @@ const POSPage = () => {
   const logout = () => {
     localStorage.removeItem("kasun_token");
     localStorage.removeItem("kasun_role");
+    localStorage.removeItem("kasun_username");
     window.location.href = "/login";
   };
 
@@ -109,14 +149,17 @@ const POSPage = () => {
       </header>
 
       <div className="pos-main">
+        {/* LEFT: item entry */}
         <div className="pos-left">
-          <h3>Add Items</h3>
+          <h3>Add Items to Bill</h3>
+
           <label>Item Code</label>
           <input
             value={itemCodeInput}
             onChange={(e) => setItemCodeInput(e.target.value)}
             placeholder="e.g. ITM001"
           />
+
           <label>Quantity</label>
           <input
             type="number"
@@ -124,9 +167,12 @@ const POSPage = () => {
             value={qtyInput}
             onChange={(e) => setQtyInput(e.target.value)}
           />
-          <button onClick={addToCartByCode}>Add to Bill</button>
 
-          <h4>Available Items</h4>
+          <button type="button" onClick={addToCartByCode}>
+            Add to Bill
+          </button>
+
+          <h4 style={{ marginTop: "16px" }}>Available Items</h4>
           <div className="items-list">
             {items.map((i) => (
               <div key={i._id} className="items-list-row">
@@ -138,13 +184,29 @@ const POSPage = () => {
           </div>
         </div>
 
+        {/* RIGHT: invoice + totals */}
         <div className="pos-right">
+          <div className="customer-section">
+            <label>Customer Name (optional)</label>
+            <input
+              value={customerName}
+              onChange={(e) => setCustomerName(e.target.value)}
+              placeholder="Walk-in Customer"
+            />
+          </div>
+
           <InvoicePrint
             cart={cart}
             subTotal={subTotal}
             discount={discount}
             total={total}
             onRemoveItem={removeCartItem}
+            billNo={billNo}
+            cashier={cashierName}
+            customerName={customerName}
+            paymentMethod={paymentMethod}
+            paidAmount={Number(paidAmount || 0)}
+            balance={balance}
           />
 
           <div className="totals-section">
@@ -155,9 +217,33 @@ const POSPage = () => {
               value={discount}
               onChange={(e) => setDiscount(e.target.value)}
             />
+
             <p>Sub Total: Rs {subTotal.toFixed(2)}</p>
-            <p>Total: Rs {total.toFixed(2)}</p>
-            <button onClick={handlePrint}>Print Bill</button>
+            <p>Net Total: Rs {total.toFixed(2)}</p>
+
+            <label>Payment Method</label>
+            <select
+              value={paymentMethod}
+              onChange={(e) => setPaymentMethod(e.target.value)}
+            >
+              <option value="Cash">Cash</option>
+              <option value="Card">Card</option>
+              <option value="Online">Online</option>
+            </select>
+
+            <label>Paid Amount (Rs)</label>
+            <input
+              type="number"
+              min="0"
+              value={paidAmount}
+              onChange={(e) => setPaidAmount(e.target.value)}
+            />
+
+            <p>Balance: Rs {balance.toFixed(2)}</p>
+
+            <button type="button" onClick={handlePrint}>
+              Print Bill
+            </button>
           </div>
         </div>
       </div>

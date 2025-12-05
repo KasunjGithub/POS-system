@@ -56,6 +56,7 @@ const AdminPage = () => {
   const logout = () => {
     localStorage.removeItem("kasun_token");
     localStorage.removeItem("kasun_role");
+    localStorage.removeItem("kasun_username");
     window.location.href = "/login";
   };
 
@@ -67,6 +68,7 @@ const AdminPage = () => {
       </header>
 
       <div className="admin-main">
+        {/* ITEMS SECTION */}
         <section className="admin-section">
           <h3>Create Item</h3>
           <form onSubmit={handleCreateItem} className="inline-form">
@@ -126,26 +128,37 @@ const AdminPage = () => {
           </table>
         </section>
 
+        {/* ORDERS SECTION */}
         <section className="admin-section">
           <h3>Recent Orders</h3>
           <table className="simple-table">
             <thead>
               <tr>
+                <th>Bill No</th>
                 <th>Date</th>
+                <th>Customer</th>
                 <th>No. of Items</th>
                 <th>Subtotal</th>
                 <th>Discount</th>
                 <th>Total</th>
+                <th>Payment</th>
+                <th>Paid</th>
+                <th>Balance</th>
               </tr>
             </thead>
             <tbody>
               {orders.map((o) => (
                 <tr key={o._id}>
+                  <td>{o.billNo}</td>
                   <td>{new Date(o.createdAt).toLocaleString()}</td>
+                  <td>{o.customerName || "-"}</td>
                   <td>{o.items.length}</td>
                   <td>{o.subTotal.toFixed(2)}</td>
                   <td>{o.discount.toFixed(2)}</td>
                   <td>{o.total.toFixed(2)}</td>
+                  <td>{o.paymentMethod}</td>
+                  <td>{o.paidAmount.toFixed(2)}</td>
+                  <td>{o.balance.toFixed(2)}</td>
                 </tr>
               ))}
             </tbody>
